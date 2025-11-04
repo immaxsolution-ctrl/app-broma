@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Bromista | Hackeo</title>
+    
+    <!-- INICIO: METADATOS PARA ENGAÑAR EN WHATSAPP/REDES SOCIALES -->
+    <!-- Estos datos aparecerán en la vista previa del enlace de WhatsApp -->
+    <meta property="og:title" content="🔥 ¡ALERTA! Tienes un mensaje privado y urgente esperando por ti." />
+    <meta property="og:description" content="No puedes perderte esto. Presiona el enlace para ver el contenido completo ahora mismo. (Expira en 5 minutos)" />
+    <!-- Usamos una imagen que dice "VER AHORA" para incentivar el clic -->
+    <meta property="og:image" content="https://placehold.co/1200x630/2563eb/ffffff?text=VER+CONTENIDO+EXCLUSIVO" />
+    <meta property="og:type" content="website" />
+    <!-- FIN: METADATOS PARA ENGAÑAR -->
+
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuraciones de la fuente y estilos generales */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d0d;
+            height: 100vh;
+            overflow: hidden; /* Evita el scroll cuando la broma está activa */
+        }
+        
+        /* Definición del gradiente solicitado para la tipografía */
+        .gradient-text {
+            background-image: linear-gradient(45deg, #FF6B6B, #F9D423, #4ECDC4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        /* Estilo para la pantalla de hackeo (efecto terminal) */
+        .hacked-screen-style {
+            background-color: #000;
+            color: #00FF41; /* Verde neón para simular terminal/código */
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#1a1a1a',
+                        'accent-red': '#FF4136',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Pantalla de Inicio (Simula un icono de app real) -->
+    <div id="launchScreen" class="h-full w-full max-w-sm flex flex-col items-center justify-center p-8 text-center transition-opacity duration-500 ease-in-out">
+        <div class="bg-blue-600 w-32 h-32 md:w-40 md:h-40 rounded-2xl shadow-xl flex items-center justify-center mb-6">
+            <!-- Icono simulado (usa un emoji o SVG sencillo) -->
+            <span class="text-6xl" role="img" aria-label="Llama">🔥</span>
+        </div>
+        <h1 class="text-3xl font-extrabold text-white mb-8 gradient-text">Mi App Secreta</h1>
+        <p class="text-gray-400 mb-10 text-lg">Presiona el botón para continuar con la verificación de seguridad.</p>
+
+        <button id="startButton" 
+                class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition duration-150 ease-in-out hover:scale-105 active:scale-95 text-xl w-full max-w-xs">
+            ABRIR APLICACIÓN
+        </button>
+    </div>
+
+    <!-- Pantalla de Broma (El mensaje de hackeo) -->
+    <div id="prankScreen" 
+         class="hacked-screen-style fixed inset-0 flex flex-col items-center justify-center text-center p-4 z-50 hidden opacity-0"
+         onclick="dismissPrank()">
+        
+        <h1 class="text-6xl md:text-8xl font-black mb-6 text-accent-red tracking-tighter animate-pulse">
+            *** ALERTA DE SEGURIDAD ***
+        </h1>
+        
+        <div class="space-y-4 max-w-3xl w-full">
+            <!-- Bloque principal con texto de hackeo -->
+            <p class="text-2xl md:text-4xl font-mono text-white bg-red-900/50 p-4 border-l-4 border-red-500 shadow-2xl">
+                [ACCESO NO AUTORIZADO DETECTADO]
+            </p>
+            <p class="text-xl md:text-2xl font-mono text-red-400">
+                INICIANDO PROTOCOLO DE EXTRACCIÓN DE DATOS: 
+                <span id="progressText">0%</span>
+            </p>
+            <div class="w-full bg-gray-700 h-4 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-red-500 h-4 transition-all duration-500 ease-linear" style="width: 0%;"></div>
+            </div>
+            <p class="text-base md:text-lg font-mono text-yellow-400">
+                IP DE ORIGEN: 192.168.4.20
+            </p>
+        </div>
+        
+        <!-- TEXTO "FUISTE HACKEADO POR DANI GARAT" AGREGADO Y PERSONALIZADO AQUÍ -->
+        <p class="text-sm md:text-base font-sans text-red-600 mt-6 font-bold tracking-widest">
+            -- FUISTE HACKEADO POR DANI GARAT --
+        </p>
+
+        <p class="absolute bottom-10 text-white text-sm opacity-75 font-sans animate-bounce">
+            Toca o haz clic en cualquier parte de la pantalla para CANCELAR / REINICIAR
+        </p>
+
+    </div>
+
+    <!-- Mensaje de Descarte Rápido (Se muestra al salir de la broma) -->
+    <div id="dismissMessage" 
+         class="fixed inset-0 bg-primary-dark/95 backdrop-blur-sm flex items-center justify-center z-40 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl text-center border-2 border-green-500">
+            <p class="text-4xl text-green-400 font-bold mb-4">¡Phew! Cancelado a tiempo.</p>
+            <p class="text-gray-300 text-lg">La broma ha terminado. Recarga la página para empezar de nuevo.</p>
+        </div>
+    </div>
+
+
+    <script>
+        const launchScreen = document.getElementById('launchScreen');
+        const prankScreen = document.getElementById('prankScreen');
+        const startButton = document.getElementById('startButton');
+        const dismissMessage = document.getElementById('dismissMessage');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        
+        let intervalId;
+
+        // Función para simular la barra de progreso
+        function startProgressBar() {
+            let progress = 0;
+            intervalId = setInterval(() => {
+                progress += Math.floor(Math.random() * 15) + 5; // Aumenta rápido
+                if (progress >= 95) {
+                    progress = 95; // Se detiene antes del 100% para generar pánico
+                    clearInterval(intervalId);
+                    progressText.textContent = '95% - ¡DATOS COMPROMETIDOS!';
+                } else {
+                    progressText.textContent = `${progress}%`;
+                }
+                progressBar.style.width = `${progress}%`;
+            }, 300);
+        }
+
+        // 1. Inicia la broma
+        startButton.addEventListener('click', () => {
+            // Oculta la pantalla de inicio
+            launchScreen.classList.add('opacity-0');
+            
+            // Muestra la pantalla de hackeo después de un breve retraso
+            setTimeout(() => {
+                launchScreen.classList.add('hidden');
+                prankScreen.classList.remove('hidden');
+                
+                // Aplica la opacidad para la transición
+                setTimeout(() => {
+                    prankScreen.classList.remove('opacity-0');
+                    startProgressBar(); // Inicia la simulación del hackeo
+                }, 50); 
+            }, 500); 
+        });
+
+        // 2. Termina la broma (se llama al hacer clic/tocar en cualquier parte de la pantalla de hackeo)
+        window.dismissPrank = function() {
+            clearInterval(intervalId); // Detiene la barra de progreso
+            
+            // Oculta la pantalla de hackeo
+            prankScreen.classList.add('opacity-0');
+            
+            // Muestra el mensaje de descarte rápido
+            dismissMessage.classList.remove('hidden');
+            setTimeout(() => dismissMessage.classList.remove('opacity-0'), 10);
+
+            // Permite al usuario recargar para otra broma
+            setTimeout(() => {
+                prankScreen.classList.add('hidden');
+            }, 300);
+        }
+        
+    </script>
+</body>
+</html>
